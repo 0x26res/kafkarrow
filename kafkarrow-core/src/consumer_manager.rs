@@ -89,13 +89,15 @@ impl PartitionInfo {
 // --- Pure helper functions for pause/resume logic (testable without Kafka) ---
 
 /// Calculate the low water mark from partition info.
-/// Only considers partitions that are not caught up and not paused.
+/// Considers every partition that is not caught up, paused or not. A partition
+/// that has not delivered a message yet holds the mark at `i64::MIN`, so nothing
+/// is released until every partition with a backlog has joined.
 pub fn calculate_low_water_mark<'a>(
     partitions: impl Iterator<Item = &'a PartitionInfo>,
 ) -> Option<i64> {
     partitions
-        .filter(|p| !p.is_caught_up && !p.is_paused)
-        .filter_map(|p| p.timestamp_ms)
+        .filter(|p| !p.is_caught_up)
+        .map(|p| p.timestamp_ms.unwrap_or(i64::MIN))
         .min()
 }
 
@@ -783,15 +785,38 @@ mod tests {
     }
 
     #[test]
-    fn test_calculate_low_water_mark_excludes_paused() {
+    fn test_calculate_low_water_mark_includes_paused() {
         let partitions = [
-            make_partition("t1", 0, Some(100), false, true), // paused - excluded
+            make_partition("t1", 0, Some(100), false, true), // paused - still holds the mark
             make_partition("t1", 1, Some(200), false, false),
             make_partition("t1", 2, Some(300), false, false),
         ];
 
         let lwm = calculate_low_water_mark(partitions.iter());
-        assert_eq!(lwm, Some(200)); // 100 is excluded because partition is paused
+        assert_eq!(lwm, Some(100)); // a paused partition has unread messages at or after 100
+    }
+
+    #[test]
+    fn test_calculate_low_water_mark_unjoined_partition_blocks() {
+        let partitions = [
+            make_partition("t1", 0, Some(100), false, false),
+            make_partition("t1", 1, None, false, false), // backlog, nothing delivered yet
+            make_partition("t1", 2, Some(300), false, false),
+        ];
+
+        let lwm = calculate_low_water_mark(partitions.iter());
+        assert_eq!(lwm, Some(i64::MIN)); // nothing can be released until t1:1 joins
+    }
+
+    #[test]
+    fn test_calculate_low_water_mark_ignores_unjoined_caught_up() {
+        let partitions = [
+            make_partition("t1", 0, Some(100), false, false),
+            make_partition("t1", 1, None, true, false), // empty partition, caught up at creation
+        ];
+
+        let lwm = calculate_low_water_mark(partitions.iter());
+        assert_eq!(lwm, Some(100));
     }
 
     #[test]
@@ -813,7 +838,7 @@ mod tests {
         ];
 
         let lwm = calculate_low_water_mark(partitions.iter());
-        assert_eq!(lwm, None); // No timestamps available
+        assert_eq!(lwm, Some(i64::MIN)); // No partition has joined yet
     }
 
     #[test]
@@ -914,5 +939,22 @@ mod tests {
 
         let to_pause = select_partitions_to_pause(partitions.iter(), 100);
         assert!(to_pause.is_empty()); // No timestamps, nothing to pause
+    }
+
+    #[test]
+    fn test_select_partitions_to_pause_while_joining() {
+        let partitions = [
+            make_partition("t1", 0, Some(100), false, false), // joined
+            make_partition("t1", 1, None, false, false),      // not joined yet
+            make_partition("t1", 2, Some(300), false, false), // joined
+        ];
+
+        let lwm = calculate_low_water_mark(partitions.iter()).unwrap();
+        let to_pause = select_partitions_to_pause(partitions.iter(), lwm);
+
+        assert_eq!(to_pause.len(), 2);
+        assert!(to_pause.contains(&("t1".to_string(), 0)));
+        assert!(to_pause.contains(&("t1".to_string(), 2)));
+        assert!(!to_pause.contains(&("t1".to_string(), 1))); // keeps fetching until it joins
     }
 }

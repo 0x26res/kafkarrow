@@ -258,6 +258,11 @@ mod tests {
         assert_scenario("single_partition_delayed_live", "single_partition");
     }
 
+    #[test]
+    fn test_late_joining_partition() {
+        assert_scenario("late_joining_partition", "two_partition_ordering");
+    }
+
     // --- Inline scenario tests ---
 
     #[test]
