@@ -1,5 +1,5 @@
-from kafkarrow._lib import PyConsumerManager as ConsumerManager  # ty: ignore[unresolved-import]
-from kafkarrow._lib import (  # ty: ignore[unresolved-import]
+from kafkarrow._lib import PyConsumerManager as ConsumerManager  # ty: ignore[import-not-found]
+from kafkarrow._lib import (  # ty: ignore[import-not-found]
     __version__,
     get_message_schema,
     get_partition_state_schema,
