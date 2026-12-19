@@ -9,11 +9,16 @@
 [![Documentation][docs-image]][docs-url]
 [![Downloads][downloads-image]][downloads-url]
 [![Downloads][downloads-month-image]][downloads-month-url]
+[![Crates.io][crates-image]][crates-url]
+[![Crates.io Downloads][crates-downloads-image]][crates-url]
+[![docs.rs][docsrs-image]][docsrs-url]
+[![Dependency Status][deps-rs-image]][deps-rs-url]
 [![Build Status][build-image]][build-url]
 [![Tests][test-image]][test-url]
 [![codecov][codecov-image]][codecov-url]
 [![License][license-image]][license-url]
 [![Ruff][ruff-image]][ruff-url]
+[![snyk][snyk-image]][snyk-url]
 [![Github Stars][stars-image]][stars-url]
 [![GitHub Forks][forks-image]][forks-url]
 [![GitHub issues][github-issues-image]][github-issues-url]
@@ -28,10 +33,13 @@
 [![Rust][rust-image]][rust-url]
 [![Apache Arrow][apache-arrow-image]][apache-arrow-url]
 [![prek][prek-image]][prek-url]
+[![Claude Code][claude-code-image]][claude-code-url]
 
 [Repository](https://github.com/0x26res/kafkarrow) |
 [Documentation](https://kafkarrow.readthedocs.io/) |
 [PyPI](https://pypi.org/project/kafkarrow/) |
+[Rust Crate](https://crates.io/crates/kafkarrow) |
+[Rust Documentation](https://docs.rs/kafkarrow) |
 [Issues](https://github.com/0x26res/kafkarrow/issues) |
 [Releases](https://github.com/0x26res/kafkarrow/releases)
 
@@ -197,3 +205,14 @@ Apache 2.0
 [apache-arrow-url]: https://arrow.apache.org/
 [prek-image]: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/j178/prek/master/docs/assets/badge-v0.json
 [prek-url]: https://github.com/j178/prek
+[crates-image]: https://img.shields.io/crates/v/kafkarrow
+[crates-url]: https://crates.io/crates/kafkarrow
+[crates-downloads-image]: https://img.shields.io/crates/d/kafkarrow
+[docsrs-image]: https://docs.rs/kafkarrow/badge.svg
+[docsrs-url]: https://docs.rs/kafkarrow
+[deps-rs-image]: https://img.shields.io/deps-rs/kafkarrow/latest
+[deps-rs-url]: https://deps.rs/crate/kafkarrow
+[snyk-image]: https://snyk.io/test/github/0x26res/kafkarrow/badge.svg
+[snyk-url]: https://snyk.io/advisor/python/kafkarrow
+[claude-code-image]: https://img.shields.io/badge/Claude_Code-D97757?logo=claude&logoColor=white
+[claude-code-url]: https://claude.com/claude-code
