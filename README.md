@@ -38,7 +38,8 @@
 [Repository](https://github.com/0x26res/kafkarrow) |
 [Documentation](https://kafkarrow.readthedocs.io/) |
 [PyPI](https://pypi.org/project/kafkarrow/) |
-[Rust Crate](https://crates.io/crates/kafkarrow) |
+[kafkarrow crate](https://crates.io/crates/kafkarrow) |
+[kafkarrow-core crate](https://crates.io/crates/kafkarrow-core) |
 [Rust Documentation](https://docs.rs/kafkarrow) |
 [Issues](https://github.com/0x26res/kafkarrow/issues) |
 [Releases](https://github.com/0x26res/kafkarrow/releases)
